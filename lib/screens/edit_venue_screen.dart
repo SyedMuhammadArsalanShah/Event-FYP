@@ -8,7 +8,7 @@ class EditVenueScreen extends StatefulWidget {
   const EditVenueScreen({super.key, required this.venue});
 
   @override
-  _EditVenueScreenState createState() => _EditVenueScreenState();
+  State<EditVenueScreen> createState() => _EditVenueScreenState();
 }
 
 class _EditVenueScreenState extends State<EditVenueScreen> {
@@ -39,6 +39,7 @@ class _EditVenueScreenState extends State<EditVenueScreen> {
         category: _category,
       );
       _firestoreService.updateVenue(updatedVenue).then((_) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Venue updated successfully!')),
         );
@@ -92,13 +93,13 @@ class _EditVenueScreenState extends State<EditVenueScreen> {
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
-                    value: _category,
+                    initialValue: _category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: ['Resort', 'Corporate Hall', 'Banquet', 'Marquee']
                         .map(
                           (label) => DropdownMenuItem(
-                            child: Text(label),
                             value: label,
+                            child: Text(label),
                           ),
                         )
                         .toList(),

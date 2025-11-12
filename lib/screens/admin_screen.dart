@@ -214,7 +214,7 @@ class AdminScreenState extends State<AdminScreen>
                         decoration: const InputDecoration(
                           labelText: 'Category',
                         ),
-                        value: _category,
+                        initialValue: _category,
                         items:
                             ['Resort', 'Corporate Hall', 'Banquet', 'Marquee']
                                 .map(

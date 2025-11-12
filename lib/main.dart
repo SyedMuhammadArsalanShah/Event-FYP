@@ -6,6 +6,7 @@ import 'firebase_options.dart';
 
 import 'providers/theme_provider.dart';
 import 'services/auth_service.dart';
+import 'services/firestore_service.dart';
 import 'screens/splash_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
@@ -19,6 +20,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         Provider<AuthService>(create: (_) => AuthService()),
+        Provider<FirestoreService>(create: (_) => FirestoreService()),
       ],
       child: const MyApp(),
     ),
@@ -62,6 +64,7 @@ class MyApp extends StatelessWidget {
         titleTextStyle: GoogleFonts.poppins(
           fontSize: 24,
           fontWeight: FontWeight.bold,
+          color: Colors.white
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -99,6 +102,7 @@ class MyApp extends StatelessWidget {
         titleTextStyle: GoogleFonts.poppins(
           fontSize: 24,
           fontWeight: FontWeight.bold,
+          color: Colors.white
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

@@ -21,6 +21,21 @@ class FirestoreService {
         );
   }
 
+  Future<Venue> getVenue(String venueId) async {
+    final doc = await _db.collection('venues').doc(venueId).get();
+    final data = doc.data();
+    if (data == null) {
+        throw Exception("Venue not found!");
+    }
+    return Venue(
+        id: doc.id,
+        name: data['name'] ?? '',
+        description: data['description'] ?? '',
+        imageUrl: data['imageUrl'] ?? '',
+        category: data['category'] ?? '',
+    );
+  }
+
   Stream<bool> isVenueBooked(String venueId, DateTime date) {
     return _db
         .collection('bookings')

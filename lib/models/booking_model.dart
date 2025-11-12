@@ -15,10 +15,22 @@ class Booking {
 
   factory Booking.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+
+    DateTime parsedDate;
+    final dateValue = data['date'];
+    if (dateValue is Timestamp) {
+      parsedDate = dateValue.toDate();
+    } else if (dateValue is String) {
+      parsedDate = DateTime.parse(dateValue);
+    } else {
+      // Handle other cases or throw an error
+      parsedDate = DateTime.now(); // Default value
+    }
+
     return Booking(
       id: doc.id,
       venueId: data['venueId'] ?? '',
-      date: (data['date'] as Timestamp).toDate(),
+      date: parsedDate,
       userEmail: data['userEmail'] ?? '',
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../models/venue_model.dart';
@@ -15,10 +16,11 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Welcome!'),
+        title: const Text('Explore Venues'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: 'Sign Out',
             onPressed: () {
               authService.signOut();
               Navigator.of(context).pushReplacementNamed('/auth');
@@ -29,51 +31,39 @@ class HomeScreen extends StatelessWidget {
       body: StreamBuilder<List<Venue>>(
         stream: firestoreService.getVenues(),
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Something went wrong. Please try again later.', style: TextStyle(color: Colors.red)),
+            );
+          }
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return _buildLoadingGrid();
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No venues found.'));
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.event_seat_outlined, size: 80, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text('No venues available right now', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                ],
+              ),
+            );
           }
           final venues = snapshot.data!;
-          return ListView.builder(
+          return GridView.builder(
+            padding: const EdgeInsets.all(12.0),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12.0,
+              mainAxisSpacing: 12.0,
+              childAspectRatio: 0.8,
+            ),
             itemCount: venues.length,
             itemBuilder: (context, index) {
               final venue = venues[index];
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(16),
-                  leading: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      venue.imageUrl,
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  title: Text(
-                    venue.name,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  subtitle: Text(
-                    venue.category,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VenueDetailScreen(venue: venue),
-                      ),
-                    );
-                  },
-                ),
-              );
+              return _buildVenueCard(context, venue);
             },
           );
         },
@@ -83,14 +73,105 @@ class HomeScreen extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.data == true) {
             return FloatingActionButton(
-              onPressed: () {
-                Navigator.of(context).pushNamed('/admin');
-              },
+              onPressed: () => Navigator.of(context).pushNamed('/admin'),
+              tooltip: 'Admin Panel',
               child: const Icon(Icons.admin_panel_settings),
             );
           }
-          return const SizedBox.shrink(); // Return an empty widget if not admin
+          return const SizedBox.shrink();
         },
+      ),
+    );
+  }
+
+  Widget _buildLoadingGrid() {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[300]!,
+      highlightColor: Colors.grey[100]!,
+      child: GridView.builder(
+        padding: const EdgeInsets.all(12.0),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12.0,
+          mainAxisSpacing: 12.0,
+          childAspectRatio: 0.8,
+        ),
+        itemCount: 6,
+        itemBuilder: (context, index) => Card(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
+          child: Container(color: Colors.white),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVenueCard(BuildContext context, Venue venue) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => VenueDetailScreen(venue: venue),
+          ),
+        );
+      },
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
+        elevation: 6,
+        shadowColor: Colors.black.withAlpha(51),
+        child: Stack(
+          alignment: Alignment.bottomLeft,
+          children: [
+            Hero(
+              tag: 'venueImage_${venue.id}',
+              child: Container(
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: NetworkImage(venue.imageUrl),
+                    fit: BoxFit.cover,
+                    onError: (exception, stackTrace) {},
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.black.withAlpha(204), Colors.transparent],
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  stops: const [0.0, 0.6],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    venue.name,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    venue.category,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withAlpha(230),
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
