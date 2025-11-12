@@ -85,5 +85,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'event-fyp.firebasestorage.app',
     measurementId: 'G-96REWETCB7',
   );
-
 }
